@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TirtaCermat — Kalkulator & Analisis Air Sekolah</title>
+<style>
+  :root{
+    --biru-tua:#075985; --biru:#0284c7; --biru-muda:#e0f2fe; --cyan:#06b6d4;
+    --teks:#0f172a; --abu:#64748b; --merah:#dc2626; --kuning:#d97706; --hijau:#059669;
+    --kartu:#ffffff; --latar:#f0f9ff;
+  }
+  *{box-sizing:border-box; margin:0; padding:0; font-family:'Segoe UI',Arial,sans-serif;}
+  body{background:var(--latar); color:var(--teks);}
+  header{background:linear-gradient(135deg,#075985,#0284c7 60%,#06b6d4); color:#fff; padding:34px 20px 44px; text-align:center;}
+  header .logo{font-size:15px; letter-spacing:2px; text-transform:uppercase; opacity:.9;}
+  header h1{font-size:42px; margin:6px 0 4px;}
+  header h1 span{color:#bae6fd;}
+  header p.tagline{font-size:19px; font-weight:600;}
+  header p.sub{opacity:.92; margin-top:8px; font-size:14.5px;}
+  main{max-width:1080px; margin:-26px auto 40px; padding:0 16px;}
+  section{background:var(--kartu); border-radius:16px; padding:22px; margin-bottom:20px; box-shadow:0 4px 18px rgba(7,89,133,.10);}
+  section h2{color:var(--biru-tua); font-size:21px; margin-bottom:6px;}
+  section p.ket{color:var(--abu); font-size:13.5px; margin-bottom:16px;}
+  .grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px;}
+  .kartu-stat{background:var(--biru-muda); border-radius:12px; padding:16px;}
+  .kartu-stat .label{font-size:13px; color:var(--biru-tua); font-weight:600;}
+  .kartu-stat .nilai{font-size:30px; font-weight:800; color:var(--biru-tua); margin-top:4px;}
+  .kartu-stat .nilai small{font-size:15px; font-weight:600;}
+  .kartu-stat.boros{background:#fee2e2;} .kartu-stat.boros .label,.kartu-stat.boros .nilai{color:var(--merah);}
+  table{width:100%; border-collapse:collapse; font-size:14px;}
+  th{background:var(--biru-tua); color:#fff; padding:9px 8px; text-align:left;}
+  td{padding:8px; border-bottom:1px solid #e2e8f0;}
+  tr:nth-child(even) td{background:#f8fafc;}
+  .bar-baris{display:flex; align-items:center; gap:10px; margin:9px 0; font-size:13.5px;}
+  .bar-nama{width:170px; flex-shrink:0;}
+  .bar-track{flex:1; background:#e2e8f0; border-radius:8px; height:20px; overflow:hidden;}
+  .bar-isi{height:100%; background:linear-gradient(90deg,var(--biru),var(--cyan)); border-radius:8px;}
+  .bar-isi.merah{background:linear-gradient(90deg,#dc2626,#f87171);}
+  .bar-nilai{width:110px; text-align:right; font-weight:600; flex-shrink:0;}
+  label{font-size:13.5px; font-weight:600; display:block; margin-bottom:5px;}
+  input,select{width:100%; padding:9px 10px; border:1.5px solid #cbd5e1; border-radius:9px; font-size:14px; background:#fff;}
+  input[type=range]{padding:0; border:none;}
+  .form-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:12px;}
+  button{background:var(--biru); color:#fff; border:none; padding:10px 18px; border-radius:9px; font-size:14.5px; font-weight:700; cursor:pointer;}
+  button:hover{background:var(--biru-tua);}
+  button.hapus{background:#fee2e2; color:var(--merah); padding:5px 10px; font-size:12.5px;}
+  .status{display:inline-block; padding:2px 10px; border-radius:99px; font-size:12px; font-weight:700; color:#fff;}
+  .status.Boros{background:var(--merah);} .status.Waspada{background:var(--kuning);} .status.Aman{background:var(--hijau);}
+  .rekom{border-left:5px solid var(--biru); background:#f8fafc; border-radius:0 10px 10px 0; padding:13px 15px; margin-bottom:12px;}
+  .rekom.Boros{border-color:var(--merah);} .rekom.Waspada{border-color:var(--kuning);} .rekom.Aman{border-color:var(--hijau);}
+  .rekom h3{font-size:15.5px; margin-bottom:4px;}
+  .rekom p{font-size:13.5px; color:#334155;}
+  .fungsi{font-size:24px; font-weight:800; color:var(--biru-tua); background:var(--biru-muda); display:inline-block; padding:10px 20px; border-radius:12px; margin-bottom:10px;}
+  .hasil-sim{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin-top:14px;}
+  footer{text-align:center; color:var(--abu); font-size:13px; padding:0 16px 30px;}
+  @media(max-width:640px){ header h1{font-size:32px;} .bar-nama{width:110px;} .bar-nilai{width:86px;} }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">💧 Proyek STEM &bull; Kalkulator Air Sekolah</div>
+  <h1>Tirta<span>Cermat</span></h1>
+  <p class="tagline">Ukur. Analisis. Hemat.</p>
+  <p class="sub">Audit debit dan analisis konsumsi air sekolah dari pengukuran langsung, lengkap dengan simulasi penghematan real-time.</p>
+</header>
+
+<main>
+  <!-- DASHBOARD -->
+  <section>
+    <h2>Dashboard</h2>
+    <p class="ket">Ringkasan konsumsi air dari data fasilitas terbaru. Rumus LKPD: V = Q &times; t &times; f &times; n, lalu V_bulan = (V_total &times; 22) / 1.000.</p>
+    <div class="grid">
+      <div class="kartu-stat"><div class="label">Total konsumsi harian</div><div class="nilai" id="statHarian">–</div></div>
+      <div class="kartu-stat"><div class="label">Estimasi bulanan (22 hari efektif)</div><div class="nilai" id="statBulanan">–</div></div>
+      <div class="kartu-stat"><div class="label">Fasilitas terdata</div><div class="nilai" id="statTitik">–</div></div>
+      <div class="kartu-stat boros"><div class="label">Fasilitas terboros</div><div class="nilai" id="statBoros" style="font-size:21px;">–</div></div>
+    </div>
+    <h2 style="margin-top:22px; font-size:17px;">Distribusi pemakaian per fasilitas</h2>
+    <div id="grafik" style="margin-top:10px;"></div>
+  </section>
+
+  <!-- DATA FASILITAS -->
+  <section>
+    <h2>Data Fasilitas</h2>
+    <p class="ket">Data awal berasal dari pengukuran lapangan memakai botol takar dan stopwatch: Q = (Volume wadah / Waktu pengisian) &times; 60. Data disimpan sebagai Array of Objects dan diolah dengan perulangan. Kamu bisa menambah atau menghapus data — semua hasil di halaman ini dihitung ulang otomatis.</p>
+    <div style="overflow-x:auto;">
+    <table>
+      <thead><tr><th>Fasilitas</th><th>Kategori</th><th>Q (L/menit)</th><th>t (menit)</th><th>f (kali/hari)</th><th>n (orang/hari)</th><th>V (L/hari)</th><th></th></tr></thead>
+      <tbody id="tabelData"></tbody>
+    </table>
+    </div>
+    <h2 style="margin-top:20px; font-size:17px;">Tambah data fasilitas</h2>
+    <div class="form-grid">
+      <div><label>Nama fasilitas</label><input id="inNama" placeholder="mis. Keran kelas"></div>
+      <div><label>Kategori</label>
+        <select id="inKategori"><option>Wudu</option><option>Toilet</option><option>Taman</option><option>Kantin</option><option>Lainnya</option></select></div>
+      <div><label>Debit Q (L/menit)</label><input id="inQ" type="number" min="0" step="0.1" placeholder="0"></div>
+      <div><label>Durasi t (menit)</label><input id="inT" type="number" min="0" step="0.1" placeholder="0"></div>
+      <div><label>Frekuensi f (kali/hari)</label><input id="inF" type="number" min="0" step="1" placeholder="0"></div>
+      <div><label>Pengguna n (orang/hari)</label><input id="inN" type="number" min="0" step="1" placeholder="0"></div>
+    </div>
+    <button onclick="tambahData()">+ Tambah fasilitas</button>
+    <span id="pesanForm" style="color:var(--merah); font-size:13px; margin-left:10px;"></span>
+  </section>
+
+  <!-- SIMULASI -->
+  <section>
+    <h2>Simulasi Penghematan</h2>
+    <p class="ket">Geser parameternya — hasil dihitung ulang langsung dari salinan data, data asli tidak berubah. Simulasi hanya mengubah debit dan durasi; frekuensi dan jumlah pengguna tetap.</p>
+    <div class="form-grid">
+      <div><label>Penurunan debit: <span id="lblDebit">25</span>%</label><input id="simDebit" type="range" min="0" max="90" value="25"></div>
+      <div><label>Pengurangan durasi: <span id="lblDurasi">1</span> menit</label><input id="simDurasi" type="range" min="0" max="5" step="0.5" value="1"></div>
+      <div><label>Terapkan pada kategori</label>
+        <select id="simKategori"><option value="Semua">Semua kategori</option><option>Wudu</option><option>Toilet</option><option>Taman</option><option>Kantin</option><option>Lainnya</option></select></div>
+    </div>
+    <div class="hasil-sim">
+      <div class="kartu-stat"><div class="label" id="sim1Label">Skenario 1: debit turun</div><div class="nilai" id="sim1Persen">–</div><div id="sim1Detail" style="font-size:13.5px; color:#334155; margin-top:6px;">–</div></div>
+      <div class="kartu-stat"><div class="label" id="sim2Label">Skenario 2: durasi turun</div><div class="nilai" id="sim2Persen">–</div><div id="sim2Detail" style="font-size:13.5px; color:#334155; margin-top:6px;">–</div></div>
+      <div class="kartu-stat" style="background:#dcfce7;"><div class="label" style="color:var(--hijau);">Skenario 3: kombinasi keduanya</div><div class="nilai" id="sim3Persen" style="color:var(--hijau);">–</div><div id="sim3Detail" style="font-size:13.5px; color:#334155; margin-top:6px;">–</div></div>
+    </div>
+  </section>
+
+  <!-- ANALISIS -->
+  <section>
+    <h2>Analisis</h2>
+    <p class="ket">Fungsi linear, fasilitas terboros, dan rekomendasi berbasis data. Status dibandingkan porsi rata-rata: Boros jika porsi &ge; 1,5&times; rata-rata, Waspada &ge; 1,1&times;, selain itu Aman.</p>
+    <div class="fungsi" id="fungsiLinear">f(x) = –</div>
+    <p style="font-size:14px; color:#334155;" id="fungsiKet"></p>
+    <div class="form-grid" style="margin-top:16px; max-width:520px;">
+      <div><label>c — kebocoran tetap / cadangan awal (L)</label><input id="inC" type="number" min="0" value="0"></div>
+      <div><label>Tarif air (Rp/m&sup3;) — isi sesuai tagihan sekolah</label><input id="inTarif" type="number" min="0" value="0"></div>
+    </div>
+    <p style="font-size:15px; margin-bottom:18px;" id="estimasiBiaya">Masukkan tarif untuk melihat estimasi biaya bulanan.</p>
+    <div id="daftarRekom"></div>
+  </section>
+</main>
+
+<footer>
+  TirtaCermat &bull; Proyek STEM: Rancang Bangun Aplikasi Kalkulator &amp; Analisis Air Sekolah<br>
+  Kolaborasi IPAS &bull; Informatika &bull; Dasar-Dasar PPLG &bull; Matematika
+</footer>
+
+<script>
+// ===== Struktur data: Array of Objects (sesuai LKPD Tahap 3) =====
+let dataFasilitasAir = [
+  { id:1, namaFasilitas:"Keran wudu",   kategori:"Wudu",   debitLiterPerMenit:6,  durasiMenit:1.5, frekuensiHarian:2, jumlahPengguna:200 },
+  { id:2, namaFasilitas:"Toilet siswa", kategori:"Toilet", debitLiterPerMenit:8,  durasiMenit:0.7, frekuensiHarian:2, jumlahPengguna:150 },
+  { id:3, namaFasilitas:"Keran taman",  kategori:"Taman",  debitLiterPerMenit:15, durasiMenit:10,  frekuensiHarian:1, jumlahPengguna:3   },
+  { id:4, namaFasilitas:"Cuci kantin",  kategori:"Kantin", debitLiterPerMenit:5,  durasiMenit:2,   frekuensiHarian:4, jumlahPengguna:40  }
+];
+let idBerikut = 5;
+const HARI_EFEKTIF = 22;
+
+const fmt = (x, des=0) => x.toLocaleString('id-ID', {minimumFractionDigits:des, maximumFractionDigits:des});
+const volumeHarian = f => f.debitLiterPerMenit * f.durasiMenit * f.frekuensiHarian * f.jumlahPengguna;
+
+function statusFasilitas(porsi, rataRata){
+  if (porsi >= 1.5 * rataRata) return "Boros";
+  if (porsi >= 1.1 * rataRata) return "Waspada";
+  return "Aman";
+}
+function rekomendasi(f, status){
+  const hematDebit  = volumeHarian(f) * 0.25;
+  const hematDurasi = f.debitLiterPerMenit * Math.min(1, f.durasiMenit) * f.frekuensiHarian * f.jumlahPengguna;
+  const tips = {
+    "Wudu"  : "Pasang pembatas bukaan keran dan biasakan menutup keran saat menggosok.",
+    "Toilet": "Periksa kebocoran kloset dan keran; pertimbangkan flush dual-mode.",
+    "Taman" : "Siram pagi/sore memakai air tampungan hasil pengukuran atau air bekas wudu.",
+    "Kantin": "Cuci bertahap di bak, bukan dengan keran mengalir terus.",
+    "Lainnya": "Kecilkan bukaan keran dan batasi lama pemakaian."
+  };
+  const awal = status === "Aman" ? "Pertahankan kebiasaan ini." : "Prioritaskan penghematan di titik ini.";
+  return `${awal} Debit −25% menghemat ${fmt(hematDebit)} L/hari; durasi −1 menit menghemat ${fmt(hematDurasi)} L/hari. ${tips[f.kategori] || tips["Lainnya"]}`;
+}
+
+function hitungSkenario(turunDebit, kurangDurasi){
+  const kat = document.getElementById('simKategori').value;
+  let total = 0;
+  for (const f of dataFasilitasAir){
+    if (kat === "Semua" || f.kategori === kat){
+      const q = f.debitLiterPerMenit * (1 - turunDebit);
+      const t = Math.max(0, f.durasiMenit - kurangDurasi);
+      total += q * t * f.frekuensiHarian * f.jumlahPengguna;
+    } else {
+      total += volumeHarian(f);
+    }
+  }
+  return total;
+}
+function hitungSimulasi(){
+  const turunDebit = parseFloat(document.getElementById('simDebit').value) / 100;
+  const kurangDurasi = parseFloat(document.getElementById('simDurasi').value);
+  return hitungSkenario(turunDebit, kurangDurasi);
+}
+
+function render(){
+  // --- Dashboard ---
+  let total = 0;
+  for (const f of dataFasilitasAir) total += volumeHarian(f);
+  const bulanan = total * HARI_EFEKTIF / 1000;
+  let terboros = null;
+  for (const f of dataFasilitasAir) if (!terboros || volumeHarian(f) > volumeHarian(terboros)) terboros = f;
+
+  document.getElementById('statHarian').innerHTML = fmt(total) + ' <small>L/hari</small>';
+  document.getElementById('statBulanan').innerHTML = fmt(bulanan, 2) + ' <small>m³/bulan</small>';
+  document.getElementById('statTitik').innerHTML = dataFasilitasAir.length + ' <small>titik</small>';
+  document.getElementById('statBoros').textContent = terboros
+    ? `${terboros.namaFasilitas} — ${fmt(volumeHarian(terboros) / total * 100)}%` : '–';
+
+  // --- Grafik distribusi ---
+  const maks = terboros ? volumeHarian(terboros) : 1;
+  document.getElementById('grafik').innerHTML = dataFasilitasAir.map(f => {
+    const v = volumeHarian(f);
+    return `<div class="bar-baris"><div class="bar-nama">${f.namaFasilitas}</div>
+      <div class="bar-track"><div class="bar-isi ${f === terboros ? 'merah' : ''}" style="width:${Math.max(3, v / maks * 100)}%"></div></div>
+      <div class="bar-nilai">${fmt(v)} L/hari</div></div>`;
+  }).join('');
+
+  // --- Tabel data ---
+  document.getElementById('tabelData').innerHTML = dataFasilitasAir.map(f =>
+    `<tr><td>${f.namaFasilitas}</td><td>${f.kategori}</td><td>${fmt(f.debitLiterPerMenit, 1)}</td>
+     <td>${fmt(f.durasiMenit, 1)}</td><td>${f.frekuensiHarian}</td><td>${f.jumlahPengguna}</td>
+     <td><b>${fmt(volumeHarian(f))}</b></td>
+     <td><button class="hapus" onclick="hapusData(${f.id})">Hapus</button></td></tr>`).join('');
+
+  // --- Simulasi: 3 skenario seperti website contoh ---
+  const pctDebit = parseFloat(document.getElementById('simDebit').value);
+  const minDurasi = parseFloat(document.getElementById('simDurasi').value);
+  document.getElementById('lblDebit').textContent = pctDebit;
+  document.getElementById('lblDurasi').textContent = fmt(minDurasi, 1);
+  const simTotal = hitungSimulasi();
+  const simBulanan = simTotal * HARI_EFEKTIF / 1000;
+  const isiSkenario = (idPersen, idDetail, totalBaru) => {
+    const bulananBaru = totalBaru * HARI_EFEKTIF / 1000;
+    const persen = total > 0 ? (total - totalBaru) / total * 100 : 0;
+    document.getElementById(idPersen).innerHTML = fmt(persen, persen % 1 === 0 ? 0 : 1) + '% <small>hemat</small>';
+    document.getElementById(idDetail).innerHTML =
+      `Awal ${fmt(total)} &rarr; baru ${fmt(totalBaru)} L/hari<br>Selisih ${fmt(total - totalBaru)} L/hari<br>Bulanan ${fmt(bulanan, 2)} &rarr; ${fmt(bulananBaru, 2)} m³ (hemat ${fmt(bulanan - bulananBaru, 2)} m³)`;
+  };
+  document.getElementById('sim1Label').textContent = `Skenario 1: debit turun ${fmt(pctDebit)}%`;
+  document.getElementById('sim2Label').textContent = `Skenario 2: durasi turun ${fmt(minDurasi, 1)} menit`;
+  isiSkenario('sim1Persen', 'sim1Detail', hitungSkenario(pctDebit / 100, 0));
+  isiSkenario('sim2Persen', 'sim2Detail', hitungSkenario(0, minDurasi));
+  isiSkenario('sim3Persen', 'sim3Detail', simTotal);
+
+  // --- Analisis: fungsi linear ---
+  const c = Math.max(0, parseFloat(document.getElementById('inC').value) || 0);
+  document.getElementById('fungsiLinear').textContent = `f(x) = ${fmt(total)}x + ${fmt(c)}`;
+  document.getElementById('fungsiKet').textContent =
+    `Gradien m = ${fmt(total)} L/hari — setiap tambahan 1 hari efektif, akumulasi pemakaian naik ${fmt(total)} L. ` +
+    `Setelah 22 hari: f(22) = ${fmt(total * HARI_EFEKTIF + c)} L = ${fmt((total * HARI_EFEKTIF + c) / 1000, 2)} m³.`;
+
+  // --- Estimasi biaya ---
+  const tarif = Math.max(0, parseFloat(document.getElementById('inTarif').value) || 0);
+  document.getElementById('estimasiBiaya').innerHTML = tarif > 0
+    ? `Estimasi biaya bulanan: <b>Rp ${fmt(bulanan * tarif)}</b> (${fmt(bulanan, 2)} m³ &times; Rp ${fmt(tarif)}/m³). Setelah simulasi: <b>Rp ${fmt(simBulanan * tarif)}</b> — hemat Rp ${fmt((bulanan - simBulanan) * tarif)}/bulan.`
+    : 'Masukkan tarif untuk melihat estimasi biaya bulanan.';
+
+  // --- Status & rekomendasi ---
+  const rataRata = dataFasilitasAir.length ? 100 / dataFasilitasAir.length : 0;
+  document.getElementById('daftarRekom').innerHTML = dataFasilitasAir.map(f => {
+    const v = volumeHarian(f);
+    const porsi = total > 0 ? v / total * 100 : 0;
+    const st = statusFasilitas(porsi, rataRata);
+    return `<div class="rekom ${st}"><h3>${f.namaFasilitas} <span class="status ${st}">${st}</span></h3>
+      <p>Gradien ${fmt(v)} L/hari &bull; ${fmt(porsi)}% dari total. ${rekomendasi(f, st)}</p></div>`;
+  }).join('');
+}
+
+function tambahData(){
+  const nama = document.getElementById('inNama').value.trim();
+  const q = parseFloat(document.getElementById('inQ').value);
+  const t = parseFloat(document.getElementById('inT').value);
+  const f = parseFloat(document.getElementById('inF').value);
+  const n = parseFloat(document.getElementById('inN').value);
+  const pesan = document.getElementById('pesanForm');
+  if (!nama || [q, t, f, n].some(v => isNaN(v) || v < 0)){
+    pesan.textContent = 'Periksa lagi: semua kolom wajib diisi angka 0 atau lebih.';
+    return;
+  }
+  pesan.textContent = '';
+  dataFasilitasAir.push({ id:idBerikut++, namaFasilitas:nama, kategori:document.getElementById('inKategori').value,
+    debitLiterPerMenit:q, durasiMenit:t, frekuensiHarian:f, jumlahPengguna:n });
+  render();
+}
+function hapusData(id){
+  dataFasilitasAir = dataFasilitasAir.filter(f => f.id !== id);
+  render();
+}
+for (const el of ['simDebit', 'simDurasi', 'simKategori', 'inC', 'inTarif'])
+  document.getElementById(el).addEventListener('input', render);
+render();
+</script>
+</body>
+</html>
